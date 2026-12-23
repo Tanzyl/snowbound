@@ -1,0 +1,4 @@
+import http from 'node:http'
+import fs from 'node:fs'
+let data=new Map(),BUCKET={get:async k=>data.get(k),list:async ({prefix})=>({objects:[...data.values()].filter(o=>o.key.startsWith(prefix))}),put:async(key,v,opt)=>{let o={key,uploaded:new Date(),etag:crypto.randomUUID(),customMetadata:opt?.customMetadata,json:()=>JSON.parse(v)};data.set(key,o);return o}}
+http.createServer(async(req,res)=>{try{let {default:worker}=await import('./dist/server/index.js?'+fs.statSync('dist/server/index.js').mtimeMs);let result=await worker.fetch(new Request('http://localhost'+req.url,{headers:req.headers,method:req.method,body:req.method==='POST'?req:null,duplex:'half'}),{BUCKET});res.writeHead(result.status,Object.fromEntries(result.headers));res.end(Buffer.from(await result.arrayBuffer()))}catch(e){res.end(String(e))}}).listen(Number(process.env.PORT||process.argv[process.argv.indexOf('--port')+1])||5173,'0.0.0.0')
