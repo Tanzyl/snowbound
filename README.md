@@ -1,28 +1,27 @@
-# Sites Worker ESM starter
+# Snowbound
 
-Use this starter for a static microsite, click counter, or simple internal UI whose state is browser-scoped. It has no dependencies and needs no install.
+A Three.js village with collectible stars and time-locked notes and photos.
 
-Edit `worker/index.js`, then publish through the Sites hosting workflow with this starter's build and validation in `commands`.
+## Vercel
 
-The build copies only `worker/index.js` and `.openai/hosting.json`. Do not add standalone asset files. Embed any essential raster bytes in `worker/index.js` and serve or reference them as a data URL.
+Import the repository root with Node.js 22 or newer. The tracked vercel.json selects
+`npm run build:vercel` and serves `public/`. The browser bundle and fonts are built
+from source. The three Node functions in api/ serve the shared globe endpoints.
 
-Pass these argument arrays as `commands`:
+For shared memories, connect a **private** Vercel Blob store to the project under
+Storage and redeploy with the connection available in Production. Never put the
+token in the browser or in Git. The village demo runs without a store. The
+Cloudflare store is independent and its existing invitations and memories do
+not transfer automatically. Create a new globe on the Vercel domain and keep
+the owner link private. Only give contributors the invitation link.
 
-```json
-[
-  ["bash", "scripts/build.sh"],
-  ["node", "scripts/validate-artifact.mjs"]
-]
-```
+Memories unlock for the owner on 25 December 2026 at 00:00 UTC. Anyone with
+the invite can submit a keepsake. The public demo and globe creation are open
+to visitors. Monitor storage usage before sharing widely.
 
-The deterministic build produces:
+## Local checks
 
-```text
-dist/
-├── .openai/
-│   └── hosting.json
-└── server/
-    └── index.js
-```
-
-`dist/server/index.js` is an ES module with a default export containing `fetch(request, env, ctx)`. Edit `worker/index.js`, not the generated file under `dist/`.
+Run `npm ci`, `npm test` and `npm run build:vercel`. Tests use in-memory storage.
+The separate Cloudflare build remains available via `npm run build` and
+`npm run validate`. Run `npm run dev` after the Cloudflare build to preview
+with temporary local data.

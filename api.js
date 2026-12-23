@@ -99,7 +99,7 @@ async function routes(req, bucket) {
   return fail("This globe is full. It holds 18 memories.", 409);
 }
 
-export async function api(request, env) {
+export async function api(request, env, onError) {
   try { return await routes(request, env.BUCKET); }
-  catch { return fail("The snow globe couldn’t connect. Please try again.", 503); }
+  catch (error) { if (onError) return onError(error); return fail("The snow globe couldn’t connect. Please try again.", 503); }
 }
