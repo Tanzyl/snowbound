@@ -6,6 +6,8 @@ import {api} from './api.js'
 export function makeHandler(storage = {get, put}) {
   return {
     async fetch(request) {
+      for (let attempt = 0; attempt < 5; attempt++) {
+      let retry = false
       let path, version, globe
       const options = {access:'private', addRandomSuffix:false, contentType:'application/json'}
       const bucket = {
@@ -38,13 +40,17 @@ export function makeHandler(storage = {get, put}) {
           return storage.put(path, JSON.stringify(globe), {...options,allowOverwrite:true,ifMatch:version})
         }
       }
-      return api(request, {BUCKET:bucket}, error => {
+      const response = await api(attempt === 4 ? request : request.clone(), {BUCKET:bucket}, error => {
         const conflict = error instanceof BlobPreconditionFailedError
+        retry = conflict
         return Response.json({error: conflict
           ? 'Someone just changed this globe. Please try again.'
           : 'Memory storage is unavailable. Check the private Vercel Blob connection.'},
           {status:conflict?409:503,headers:{'Cache-Control':'private, no-store'}})
       })
+      if (!retry || attempt === 4) return response
+      await new Promise(resolve => setTimeout(resolve, 100 * 2 ** attempt))
+      }
     }
   }
 }
