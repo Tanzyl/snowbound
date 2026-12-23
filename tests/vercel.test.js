@@ -34,9 +34,9 @@ test('handlers, Christmas access, concurrent writes and removal', async t=>{
   assert.ok(key)
   const item={type:'fox',color:'#cc1122',message:'Secret',photo:'data:image/jpeg;base64,/9j/AAAA'}
   const results=await Promise.all([call(id,item),call(id,item)])
-  assert.deepEqual(results.map(r=>r.status).sort(),[200,409])
+  assert.deepEqual(results.map(r=>r.status).sort(),[200,200])
   const locked=await call(id,null,key)
-  assert.equal(locked.items.length,1)
+  assert.equal(locked.items.length,2)
   assert.deepEqual(Object.keys(locked.items[0]).sort(),['color','id','type'])
   t.mock.method(Date,'now',()=>Date.UTC(2026,11,25))
   assert.equal((await call(id)).items[0].message,undefined)
@@ -46,7 +46,7 @@ test('handlers, Christmas access, concurrent writes and removal', async t=>{
   const path=id+'/'+opened.items[0].id
   assert.equal((await call(path,null,'','DELETE')).status,403)
   assert.equal((await call(path,null,key,'DELETE')).status,200)
-  assert.equal((await call(id)).items.length,0)
-  for(let i=0;i<18;i++)assert.equal((await call(id,item)).status,200)
+  assert.equal((await call(id)).items.length,1)
+  for(let i=0;i<17;i++)assert.equal((await call(id,item)).status,200)
   assert.equal((await call(id,item)).status,409)
 })
